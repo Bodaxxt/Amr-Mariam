@@ -34,7 +34,9 @@
   const mapFrame = $("#map-iframe");
   mapFrame.addEventListener("load", () => { if (mapFrame.src) mapFrame.classList.add("loaded"); });
   $("#map-load-btn").addEventListener("click", function () {
-    this.textContent = "Loading…"; mapFrame.src = CONFIG.mapsEmbed;
+    this.textContent = "Loading…";
+    mapFrame.loading = "eager";
+    mapFrame.src = CONFIG.mapsEmbed;
   });
 
   /* ---------- calendar, built from CONFIG.dateISO ---------- */

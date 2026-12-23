@@ -292,12 +292,12 @@ img{max-width:100%;display:block}
 .map-frame{position:relative;margin-top:clamp(38px,8vw,54px);background:var(--paper);padding:14px;border-radius:4px;box-shadow:var(--shadow);transform:rotate(-.6deg)}
 .map-frame .tape{top:-12px}
 .map-inner{position:relative;aspect-ratio:4/3.1;border-radius:3px;overflow:hidden;background:linear-gradient(160deg,#EFE0C4,var(--beige-pale))}
-.map-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center}
+.map-fallback{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center}
 .map-fallback .pin{width:40px;height:40px;color:var(--brown)}
 .map-fallback .fb-name{font-size:24px;font-weight:600;color:var(--brown-deep)}
 .map-fallback .fb-ar{font-family:var(--arabic);font-weight:300;font-size:15px;color:var(--rose-soft)}
-.map-inner iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s ease;filter:sepia(.28) saturate(.82)}
-.map-inner iframe.loaded{opacity:1}
+.map-inner iframe{position:absolute;inset:0;z-index:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .8s ease;filter:sepia(.28) saturate(.82)}
+.map-inner iframe.loaded{opacity:1;pointer-events:auto;z-index:2}
 .map-caption{font-family:var(--hand);font-size:23px;font-weight:600;color:var(--brown-deep);padding:14px 6px 4px}
 
 /* ---------- scene 8 : the songs ---------- */
