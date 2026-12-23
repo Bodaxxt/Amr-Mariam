@@ -99,8 +99,9 @@
   function playUI() {
     $("#play-icon").style.display = isPlaying ? "none" : "";
     $("#pause-icon").style.display = isPlaying ? "" : "none";
-    $("#sound-on-icon").style.display = audio.muted ? "none" : "";
-    $("#sound-off-icon").style.display = audio.muted ? "" : "none";
+    const soundOff = audio.muted || !isPlaying;
+    $("#sound-on-icon").style.display = soundOff ? "none" : "";
+    $("#sound-off-icon").style.display = soundOff ? "" : "none";
   }
   function spin(now) {
     vinylRaf = requestAnimationFrame(spin);
@@ -123,14 +124,15 @@
   }
   function play(fade) {
     if (!audio.src) setSong(songIndex, false);
-    audio.volume = fade ? 0 : 1;
+    audio.muted = false;
+    audio.volume = fade ? 0.35 : 1;
     const p = audio.play();
     if (p) p.then(() => {
       isPlaying = true; songMissing = false; note(""); playUI(); spinning(true);
       if (fade && !reduced) {                       // gentle fade-in, no library needed
         const t0 = performance.now();
         (function f(now) { const k = Math.min(1, (now-t0)/(fade*1000));
-          audio.volume = k; if (k < 1 && isPlaying) requestAnimationFrame(f); })(t0);
+          audio.volume = 0.35 + 0.65 * k; if (k < 1 && isPlaying) requestAnimationFrame(f); })(t0);
       } else audio.volume = 1;
     }).catch(() => { isPlaying = false; playUI(); spinning(false);
       if (songMissing) note("Add " + CONFIG.songs[songIndex].file + " next to index.html and the record will play."); });
@@ -148,13 +150,12 @@
   $("#next-btn").addEventListener("click", () => setSong(songIndex + 1, opened));
   $("#prev-btn").addEventListener("click", () => setSong(songIndex - 1, opened));
   $("#mute-btn").addEventListener("click", () => {
+    if (!isPlaying && !songMissing) { audio.muted = false; play(0); return; }
     audio.muted = !audio.muted;
-    if (!audio.muted && !isPlaying && !songMissing) play(0);
     playUI();
   });
   tonearm.style.transform = "rotate(-16deg)";
-  $("#song-title").textContent = CONFIG.songs[0].title;   // no src yet: don't
-  $("#song-sub").textContent   = CONFIG.songs[0].titleAr; // 404 the song on load
+  setSong(0, false);
 
   /* ---------- the rose stem ---------- */
   const lives = $("#lives"), threadPath = $("#thread-path"), threadRect = $("#thread-clip-rect");
