@@ -96,7 +96,7 @@
 
   /* ---------- music (only ever starts from a tap) ---------- */
   const audio = $("#audio"), vinyl = $("#vinyl"), tonearm = $("#tonearm");
-  let songIndex = 0, isPlaying = false, songMissing = false, vinylRaf = 0, vinylAngle = 0, vinylLast = 0;
+  let songIndex = 0, isPlaying = false, userPaused = false, songMissing = false, vinylRaf = 0, vinylAngle = 0, vinylLast = 0;
   const note = m => $("#song-note").textContent = m || "";
   function playUI() {
     $("#play-icon").style.display = isPlaying ? "none" : "";
@@ -126,6 +126,7 @@
   }
   function play(fade) {
     if (!audio.src) setSong(songIndex, false);
+    userPaused = false;
     audio.muted = false;
     audio.volume = fade ? 0.35 : 1;
     const p = audio.play();
@@ -139,7 +140,7 @@
     }).catch(() => { isPlaying = false; playUI(); spinning(false);
       if (songMissing) note("Add " + CONFIG.songs[songIndex].file + " next to index.html and the record will play."); });
   }
-  function pause() { audio.pause(); isPlaying = false; playUI(); spinning(false); }
+  function pause() { userPaused = true; audio.pause(); isPlaying = false; playUI(); spinning(false); }
   audio.addEventListener("error", () => { songMissing = true; isPlaying = false; playUI(); spinning(false);
     if (opened) note("Add " + CONFIG.songs[songIndex].file + " next to index.html and the record will play."); }, true);
   audio.addEventListener("ended", () => setSong(songIndex + 1, true));
@@ -158,6 +159,19 @@
   });
   tonearm.style.transform = "rotate(-16deg)";
   setSong(0, false);
+  // Try autoplay on load; if blocked by browser policy, start on the very first interaction
+  play(0);
+  function unlockAudio() {
+    if (!isPlaying && !userPaused && !songMissing && !audio.muted) play(0);
+    if (isPlaying) {
+      document.removeEventListener("pointerdown", unlockAudio, true);
+      document.removeEventListener("click", unlockAudio, true);
+      document.removeEventListener("touchend", unlockAudio, true);
+    }
+  }
+  document.addEventListener("pointerdown", unlockAudio, true);
+  document.addEventListener("click", unlockAudio, true);
+  document.addEventListener("touchend", unlockAudio, true);
 
   /* ---------- the rose stem ---------- */
   const lives = $("#lives"), threadPath = $("#thread-path"), threadRect = $("#thread-clip-rect");
@@ -233,7 +247,7 @@
     document.documentElement.classList.remove("locked");
     $("#mute-btn").classList.add("show");
     if (window.MBRoses) MBRoses.release();
-    if (withMusic) play(2.5);
+    if (withMusic && !isPlaying) play(0);
     playUI();
   }
   function openEnvelope() {
